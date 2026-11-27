@@ -36,24 +36,6 @@ export const getAssetColumns = (
     maxSize: 160,
   },
   {
-    accessorKey: "location",
-    header: "Location",
-    enableColumnFilter: true,
-    cell: ({ getValue }) => {
-      const value = getValue<string>();
-      return <p className="capitalize">{value}</p>;
-    },
-  },
-  {
-    accessorKey: "area",
-    header: "Area",
-    enableColumnFilter: true,
-    cell: ({ getValue }) => {
-      const value = getValue<string>();
-      return <p className="capitalize">{value}</p>;
-    },
-  },
-  {
     accessorKey: "equipment",
     header: "Equipment",
     enableColumnFilter: true,
@@ -75,6 +57,24 @@ export const getAssetColumns = (
       ) : (
         <p className="capitalize">{value}</p>
       );
+    },
+  },
+  {
+    accessorKey: "location",
+    header: "Location",
+    enableColumnFilter: true,
+    cell: ({ getValue }) => {
+      const value = getValue<string>();
+      return <p className="capitalize">{value}</p>;
+    },
+  },
+  {
+    accessorKey: "area",
+    header: "Area",
+    enableColumnFilter: true,
+    cell: ({ getValue }) => {
+      const value = getValue<string>();
+      return <p className="capitalize">{value}</p>;
     },
   },
   {

@@ -87,3 +87,62 @@ Only implement the diagnostic error handling necessary to expose the underlying 
 When an asset update fails with multiple images, the Error Modal must clearly show the relevant error details so the exact failure can be reported back for further investigation.
 
 Preserve all existing functionality and avoid unrelated code or logic changes.
+
+#### Error from Mobile phone
+
+**Observed behaviour:**
+
+- Uploading multiple images with Image 1000148696.jpg failed.
+- Updating an asset with multiple images other that 1000148696.jpg passed.
+- Uploading only 1000148696.jpg failed.
+
+#### Error Message
+
+```text
+Failed operation: compression
+Selected images: 2
+Image: 1000148696.jpg
+Image index: 1 of 2
+Original error: [object ProgressEvent]
+Error: The image 1000148696.jpg could not be converted to a supported WebP upload.
+```
+
+### Findings
+
+- The failure is specific to `1000148696.jpg` rather than the number of
+  selected images:
+  - `1000148696.jpg` fails when selected by itself.
+  - Two other images upload successfully together.
+  - The failing image is approximately 7 MP, and two other 7 MP images pass
+    together.
+- This evidence makes concurrent compression, image count, and general mobile
+  memory pressure unlikely to be the primary cause.
+- The failure occurs during compression, before the asset update request or S3
+  upload begins.
+- `browser-image-compression` version 2.0.2 rejects a `ProgressEvent` when its
+  browser `FileReader` or image-loading/decoding step fails. The reported
+  `[object ProgressEvent]` therefore indicates that the mobile browser could
+  not reliably read or decode this particular file.
+- A phone's native Gallery application may still display an image that the
+  browser cannot process because it uses a different, potentially more
+  tolerant, native decoder.
+- The most likely file-specific causes are:
+  - malformed or truncated JPEG data;
+  - unusual JPEG encoding or embedded metadata;
+  - an Android file-picker/content-provider issue affecting the selected file;
+  - a different underlying image format despite the `.jpg` filename.
+- Equal megapixel dimensions do not guarantee identical encoding, metadata,
+  byte size, or browser compatibility.
+
+### Recommended user-facing handling
+
+When image processing fails, show an image-specific message rather than the
+generic asset-update error. For example:
+
+> The image `1000148696.jpg` could not be processed on this device. Try another
+> image, or edit and save a new copy before uploading it again.
+
+Only show this message for a confirmed image-processing failure. API update and
+S3 upload failures should retain their appropriate generic/network error
+messages. The application should not continue to the asset update request when
+compression fails.
