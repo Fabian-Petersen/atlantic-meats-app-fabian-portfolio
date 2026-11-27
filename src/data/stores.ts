@@ -6,6 +6,7 @@ export const stores: string[] = [
   "Maitland",
   "Golden Acre",
   "Middestad Mall",
+  "Somerset West",
 ];
 
 export const allLocations: string[] = [
@@ -18,6 +19,7 @@ export const allLocations: string[] = [
   "Central Services",
   "Distribution Centre",
   "Middestad Mall",
+  "Somerset West",
 ];
 
 export const STORE_OPTIONS = [
@@ -29,6 +31,7 @@ export const STORE_OPTIONS = [
   { label: "Khayelitsha", value: "Khayelitsha" },
   { label: "Golden Acre", value: "Golden Acre" },
   { label: "Distribution", value: "Distribution Centre" },
+  { label: "Somerset West", value: "Somerset" },
 ] as const;
 
 export type StoreValue = (typeof STORE_OPTIONS)[number]["value"];
@@ -126,5 +129,15 @@ export const locations = {
       latitude: "18.630155191399062",
     },
     landline: "0210110183",
+  },
+  "somerset west": {
+    code: "STX",
+    area: "somerset west",
+    address: "9 Church St, Somerset West, Cape Town",
+    position: {
+      longitude: "-34.08509005776031",
+      latitude: "18.850736093136454",
+    },
+    landline: "0218500052",
   },
 };
