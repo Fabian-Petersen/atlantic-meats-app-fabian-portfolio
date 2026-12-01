@@ -54,7 +54,7 @@ function VerificationStatus({ data, isPending, canViewAllSites }: Props) {
                 // console.log("SELECT CHANGED:", location);
                 setSelectedStore(location);
               }}
-              className={sharedStyles.chartSelectBtn}
+              className={cn(sharedStyles.chartSelectBtn, "min-w-32")}
             >
               {STORE_OPTIONS.map((location) => (
                 <option key={location.value} value={location.value}>
