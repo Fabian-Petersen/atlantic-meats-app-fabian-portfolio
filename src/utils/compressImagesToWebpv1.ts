@@ -78,8 +78,28 @@ export async function compressImagesToWebpv1(files: File[]) {
           console.warn(
             `[image-compression] Uploading the supported original image ${file.name} instead.`,
           );
-          compressedFiles.push(file);
-          continue;
+
+          try {
+            // Copy the bytes into a new in-memory File before the API request.
+            // Some mobile pickers return a temporary File handle that fails in
+            // FileReader and later fails again when fetch tries to upload it.
+            const originalBytes = await file.arrayBuffer();
+            compressedFiles.push(
+              new File([originalBytes], file.name, {
+                type: file.type,
+                lastModified: file.lastModified,
+              }),
+            );
+            continue;
+          } catch (originalReadError) {
+            const detail =
+              originalReadError instanceof Error
+                ? originalReadError.message
+                : String(originalReadError);
+            throw new Error(
+              `The browser could not read ${file.name} for upload: ${detail}`,
+            );
+          }
         }
       }
 

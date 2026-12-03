@@ -56,12 +56,12 @@ const getManualVerificationError = (
       : undefined;
 
     return status
-      ? `The verification API request failed with HTTP ${status}: ${detail}`
-      : `The verification API request could not reach the server: ${detail}`;
+      ? `The verification request was rejected by the server (HTTP ${status}).`
+      : "The verification service could not be reached. Please try again.";
   }
 
   if (stage === "file-upload") {
-    return `The verification was accepted, but the evidence image upload failed: ${detail}`;
+    return "The verification was accepted, but an evidence image could not be uploaded. Please try again.";
   }
 
   if (stage === "success-handler") {

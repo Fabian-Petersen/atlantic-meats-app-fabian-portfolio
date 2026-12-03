@@ -241,13 +241,25 @@ export const useFormSubmit = <TForm extends object, TPayload>({
               throw new Error(`Could not find local file for ${item.filename}`);
             }
 
-            const uploadResponse = await fetch(item.url, {
-              method: "PUT",
-              headers: {
-                "Content-Type": item.content_type,
-              },
-              body: file,
-            });
+            let uploadResponse: Response;
+
+            try {
+              uploadResponse = await fetch(item.url, {
+                method: "PUT",
+                headers: {
+                  "Content-Type": item.content_type,
+                },
+                body: file,
+              });
+            } catch (uploadError) {
+              const detail =
+                uploadError instanceof Error
+                  ? uploadError.message
+                  : String(uploadError);
+              throw new Error(
+                `S3 could not be reached while uploading ${item.filename} (${file.type}): ${detail}`,
+              );
+            }
             // console.log("presignedURLS:", presigned_urls);
             // console.log("file:", file);
             // console.log("uploadResponse:", uploadResponse);
@@ -262,7 +274,7 @@ export const useFormSubmit = <TForm extends object, TPayload>({
                 body: errorBody,
               });
               throw new Error(
-                `Failed to upload ${item.filename} to S3 (${uploadResponse.status})`,
+                `Failed to upload ${item.filename} (${file.type}) to S3: HTTP ${uploadResponse.status}${errorBody ? ` - ${errorBody.slice(0, 200)}` : ""}`,
               );
             }
           }),
