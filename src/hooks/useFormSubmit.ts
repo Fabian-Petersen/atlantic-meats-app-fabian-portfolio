@@ -37,12 +37,12 @@ export type FormSubmitProgress = {
 };
 
 export class FormSubmitError extends Error {
-  constructor(
-    public readonly diagnosticCode: string,
-    message: string,
-  ) {
+  readonly diagnosticCode: string;
+
+  constructor(diagnosticCode: string, message: string) {
     super(message);
     this.name = "FormSubmitError";
+    this.diagnosticCode = diagnosticCode;
   }
 }
 
