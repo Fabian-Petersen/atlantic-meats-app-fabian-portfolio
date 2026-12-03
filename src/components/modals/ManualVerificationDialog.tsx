@@ -33,12 +33,21 @@ import {
 import { location } from "@/data/assetSelectOptions";
 
 const getErrorMessage = (error: unknown) => {
-  if (axios.isAxiosError<{ message?: string; error?: string }>(error)) {
-    return (
-      error.response?.data?.message ??
-      error.response?.data?.error ??
-      error.message
-    );
+  if (axios.isAxiosError(error)) {
+    const responseData = error.response?.data;
+    const responseDetail =
+      typeof responseData === "string"
+        ? responseData
+        : responseData === undefined
+          ? ""
+          : JSON.stringify(responseData);
+
+    return [
+      error.response?.status ? `HTTP ${error.response.status}` : null,
+      responseDetail || error.message,
+    ]
+      .filter(Boolean)
+      .join(": ");
   }
 
   return error instanceof Error ? error.message : String(error);
@@ -55,13 +64,7 @@ const getManualVerificationError = (
   }
 
   if (stage === "api-request") {
-    const status = axios.isAxiosError(error)
-      ? error.response?.status
-      : undefined;
-
-    return status
-      ? `The verification request was rejected by the server (HTTP ${status}).`
-      : "The verification service could not be reached. Please try again.";
+    return `The verification API request failed: ${detail}`;
   }
 
   if (stage === "file-upload") {
@@ -69,7 +72,7 @@ const getManualVerificationError = (
       error instanceof FormSubmitError
         ? ` Reference: ${error.diagnosticCode}.`
         : "";
-    return `The verification was accepted, but an evidence image could not be uploaded.${reference} Please try again.`;
+    return `The verification was accepted, but an evidence image could not be uploaded.${reference} ${detail}`;
   }
 
   if (stage === "success-handler") {
@@ -133,7 +136,7 @@ const ManualVerificationDialog = () => {
     onError: (error, _data, stage) => {
       toast.error("Failed to verify asset manually", {
         description: getManualVerificationError(error, stage),
-        duration: 6000,
+        duration: 20000,
       });
     },
   });

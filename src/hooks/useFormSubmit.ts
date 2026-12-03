@@ -292,7 +292,7 @@ export const useFormSubmit = <TForm extends object, TPayload>({
               });
               throw new FormSubmitError(
                 `S3_HTTP_${uploadResponse.status}`,
-                `Failed to upload ${item.filename} (${file.type}) to S3: HTTP ${uploadResponse.status}${errorBody ? ` - ${errorBody.slice(0, 200)}` : ""}`,
+                `Failed to upload ${item.filename} (${file.type}) to S3: HTTP ${uploadResponse.status}${errorBody ? ` - ${errorBody}` : ""}`,
               );
             }
           }),
