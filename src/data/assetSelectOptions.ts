@@ -12,6 +12,7 @@ export const location: string[] = [
   "Central Services",
   "Distribution Centre",
   "Golden Acre",
+  "Somerset West",
 ];
 
 export const areaOptions: string[] = [
