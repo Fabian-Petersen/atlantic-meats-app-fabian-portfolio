@@ -235,6 +235,7 @@ const ManualVerificationDialog = () => {
               disabled={isPending}
               required
               multiple
+              maxFiles={3}
               className={`${images.length === 0 && "mt-3"}`}
             />
           </div>

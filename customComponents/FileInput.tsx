@@ -14,7 +14,7 @@ import { SkeletonInput } from "@/components/skeletons/SkeletonInput";
 import FullscreenImageModal from "@/components/modals/FullscreenImageModal";
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15MB
-const MAX_FILES = 10;
+const DEFAULT_MAX_FILES = 10;
 
 type FileInputProps<T extends FieldValues, TName extends Path<T>> = {
   name: TName;
@@ -29,6 +29,7 @@ type FileInputProps<T extends FieldValues, TName extends Path<T>> = {
   required?: boolean;
   isLoading?: boolean;
   disabled?: boolean;
+  maxFiles?: number;
   existingFiles?: { key: string; filename: string; url: string }[];
   onRemoveExisting?: (file: {
     key: string;
@@ -70,6 +71,7 @@ function FileInput<T extends FieldValues, TName extends Path<T>>({
   required,
   isLoading,
   disabled,
+  maxFiles = DEFAULT_MAX_FILES,
   existingFiles = [],
   onRemoveExisting,
   galleryMode = false,
@@ -98,8 +100,8 @@ function FileInput<T extends FieldValues, TName extends Path<T>>({
 
           const selected = Array.from(e.target.files ?? []);
 
-          if (existingFiles.length + files.length + selected.length > MAX_FILES) {
-            setLocalError(`Maximum ${MAX_FILES} files allowed`);
+          if (existingFiles.length + files.length + selected.length > maxFiles) {
+            setLocalError(`Maximum ${maxFiles} files allowed`);
             return;
           }
 
@@ -131,7 +133,7 @@ function FileInput<T extends FieldValues, TName extends Path<T>>({
                   {label ?? "Images"} ({imageCount})
                 </p>
                 <span className="text-[0.7rem] text-gray-400 dark:text-gray-500">
-                  Up to {MAX_FILES} images
+                  Up to {maxFiles} images
                 </span>
               </div>
 
@@ -202,7 +204,7 @@ function FileInput<T extends FieldValues, TName extends Path<T>>({
                   </div>
                 ))}
 
-                {imageCount < MAX_FILES && (
+                {imageCount < maxFiles && (
                   <label
                     htmlFor={String(name)}
                     className={cn(

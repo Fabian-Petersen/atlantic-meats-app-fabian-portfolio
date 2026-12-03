@@ -240,7 +240,8 @@ export const manualAssetVerificationSchema = z.object({
     .min(1, { message: "Please enter a reason for manual verification" }),
   images: z
     .array(z.instanceof(File))
-    .min(1, { message: "At least one verification image is required" }),
+    .min(1, { message: "At least one verification image is required" })
+    .max(3, { message: "A maximum of 3 verification images is allowed" }),
 });
 
 // $ Schema for the Asset Verification History API response
