@@ -75,8 +75,12 @@ export async function compressImagesToWebpv1(files: File[]) {
             `[image-compression] Screenshot normalization failed for ${file.name}.`,
             jpegError,
           );
+          const detail =
+            jpegError instanceof Error
+              ? jpegError.message
+              : String(jpegError);
           throw new Error(
-            `The image ${file.name} could not be converted to a supported WebP upload.`,
+            `The image ${file.name} could not be converted to WebP: ${detail}`,
           );
         }
       }

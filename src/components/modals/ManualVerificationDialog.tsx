@@ -28,12 +28,26 @@ import {
 import { useFormSubmit, type FormSubmitStage } from "@/hooks/useFormSubmit";
 import { location } from "@/data/assetSelectOptions";
 
+const getErrorMessage = (error: unknown) => {
+  if (axios.isAxiosError<{ message?: string; error?: string }>(error)) {
+    return (
+      error.response?.data?.message ??
+      error.response?.data?.error ??
+      error.message
+    );
+  }
+
+  return error instanceof Error ? error.message : String(error);
+};
+
 const getManualVerificationError = (
   error: unknown,
   stage?: FormSubmitStage,
 ) => {
+  const detail = getErrorMessage(error);
+
   if (stage === "image-processing") {
-    return "The selected image could not be processed on this device. Try a different image or camera format.";
+    return `The selected image could not be processed: ${detail}`;
   }
 
   if (stage === "api-request") {
@@ -42,20 +56,19 @@ const getManualVerificationError = (
       : undefined;
 
     return status
-      ? `The verification API request failed with HTTP ${status}.`
-      : "The verification API request could not reach the server.";
+      ? `The verification API request failed with HTTP ${status}: ${detail}`
+      : `The verification API request could not reach the server: ${detail}`;
   }
 
   if (stage === "file-upload") {
-    const detail = error instanceof Error ? ` ${error.message}` : "";
-    return `The verification was accepted, but the evidence image upload failed.${detail}`;
+    return `The verification was accepted, but the evidence image upload failed: ${detail}`;
   }
 
   if (stage === "success-handler") {
     return "The verification completed, but the page could not refresh correctly.";
   }
 
-  return "The verification failed for an unknown reason.";
+  return `The verification failed: ${detail}`;
 };
 
 const ManualVerificationDialog = () => {
