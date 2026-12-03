@@ -36,6 +36,16 @@ export type FormSubmitProgress = {
   imageCount: number;
 };
 
+export class FormSubmitError extends Error {
+  constructor(
+    public readonly diagnosticCode: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "FormSubmitError";
+  }
+}
+
 type WithPresignedUrls = {
   presigned_urls: PresignedUrlResponse;
   [key: string]: unknown;
@@ -221,7 +231,10 @@ export const useFormSubmit = <TForm extends object, TPayload>({
         const { presigned_urls } = response as WithPresignedUrls;
 
         if (!presigned_urls) {
-          throw new Error("Expected presigned URLs but none were returned.");
+          throw new FormSubmitError(
+            "PRESIGNED_MISSING",
+            "Expected presigned URLs but none were returned.",
+          );
         }
 
         await Promise.all(
@@ -238,7 +251,10 @@ export const useFormSubmit = <TForm extends object, TPayload>({
                   : undefined;
 
             if (!file) {
-              throw new Error(`Could not find local file for ${item.filename}`);
+              throw new FormSubmitError(
+                "FILE_MATCH_FAILED",
+                `Could not find local file for ${item.filename}`,
+              );
             }
 
             let uploadResponse: Response;
@@ -256,7 +272,8 @@ export const useFormSubmit = <TForm extends object, TPayload>({
                 uploadError instanceof Error
                   ? uploadError.message
                   : String(uploadError);
-              throw new Error(
+              throw new FormSubmitError(
+                "S3_NETWORK",
                 `S3 could not be reached while uploading ${item.filename} (${file.type}): ${detail}`,
               );
             }
@@ -273,7 +290,8 @@ export const useFormSubmit = <TForm extends object, TPayload>({
                 file_type: file.type,
                 body: errorBody,
               });
-              throw new Error(
+              throw new FormSubmitError(
+                `S3_HTTP_${uploadResponse.status}`,
                 `Failed to upload ${item.filename} (${file.type}) to S3: HTTP ${uploadResponse.status}${errorBody ? ` - ${errorBody.slice(0, 200)}` : ""}`,
               );
             }

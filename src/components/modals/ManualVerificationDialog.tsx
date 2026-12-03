@@ -25,7 +25,11 @@ import {
   type ManualAssetVerificationPayload,
   type ManualAssetVerificationRequest,
 } from "@/schemas/assetSchemas";
-import { useFormSubmit, type FormSubmitStage } from "@/hooks/useFormSubmit";
+import {
+  FormSubmitError,
+  useFormSubmit,
+  type FormSubmitStage,
+} from "@/hooks/useFormSubmit";
 import { location } from "@/data/assetSelectOptions";
 
 const getErrorMessage = (error: unknown) => {
@@ -61,7 +65,11 @@ const getManualVerificationError = (
   }
 
   if (stage === "file-upload") {
-    return "The verification was accepted, but an evidence image could not be uploaded. Please try again.";
+    const reference =
+      error instanceof FormSubmitError
+        ? ` Reference: ${error.diagnosticCode}.`
+        : "";
+    return `The verification was accepted, but an evidence image could not be uploaded.${reference} Please try again.`;
   }
 
   if (stage === "success-handler") {
